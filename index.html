@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>San Valentín</title>
+
+<style>
+:root{
+  --bg1:#0b0b10;
+  --bg2:#12081a;
+  --txt:#f4f4f7;
+  --accent:#ff3b7a;
+  --accent2:#a855f7;
+}
+
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  margin:0;
+  font-family:-apple-system,BlinkMacSystemFont,system-ui,Segoe UI,Roboto,Arial,sans-serif;
+  background:radial-gradient(1200px 800px at 50% 20%,#1b1030 0%,var(--bg1) 55%,#06060a 100%);
+  color:var(--txt);
+  overflow:hidden;
+}
+
+/* pantallas */
+.screen{
+  position:fixed;
+  inset:0;
+  display:grid;
+  place-items:center;
+  padding:24px;
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .6s ease;
+}
+.screen.active{
+  opacity:1;
+  pointer-events:auto;
+}
+
+/* card */
+.card{
+  display:grid;
+  gap:18px;
+  place-items:center;
+  text-align:center;
+  padding:26px 24px;
+  border:1px solid rgba(255,255,255,.1);
+  border-radius:18px;
+  background:rgba(255,255,255,.05);
+  backdrop-filter:blur(10px);
+  max-width:520px;
+  width:100%;
+}
+h1{
+  margin:0;
+  font-weight:650;
+  font-size:clamp(18px,3.4vw,28px);
+}
+
+/* switch */
+.switch{
+  position:relative;
+  width:96px;
+  height:54px;
+}
+.switch input{
+  position:absolute;
+  inset:0;
+  opacity:0;
+  margin:0;
+  cursor:pointer;
+}
+
+.slider{
+  position:absolute;
+  inset:0;
+  border-radius:999px;
+  background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.04));
+  border:1px solid rgba(255,255,255,.14);
+  box-shadow:
+    inset 0 2px 3px rgba(255,255,255,.1),
+    inset 0 -10px 18px rgba(0,0,0,.45),
+    0 18px 34px rgba(0,0,0,.4);
+  transition:.22s ease;
+}
+.slider:before{
+  content:"";
+  position:absolute;
+  width:42px;
+  height:42px;
+  left:6px;
+  top:50%;
+  transform:translateY(-50%);
+  border-radius:50%;
+  background:radial-gradient(circle at 30% 30%,#fff,rgba(255,255,255,.65));
+  box-shadow:
+    inset 0 -10px 16px rgba(0,0,0,.18),
+    inset 0 2px 3px rgba(255,255,255,.4),
+    0 12px 24px rgba(0,0,0,.45);
+  transition:.22s ease;
+}
+
+.switch input:checked + .slider{
+  background:linear-gradient(180deg,rgba(255,59,122,.4),rgba(168,85,247,.18));
+  border-color:rgba(255,59,122,.55);
+  box-shadow:
+    inset 0 2px 4px rgba(255,255,255,.1),
+    inset 0 -10px 18px rgba(0,0,0,.45),
+    0 0 18px rgba(255,59,122,.55),
+    0 18px 34px rgba(0,0,0,.4);
+}
+.switch input:checked + .slider:before{
+  transform:translate(42px,-50%);
+}
+
+/* screen 2 */
+#screen2{
+  background:radial-gradient(1200px 800px at 50% 25%,#2a0d1a 0%,var(--bg2) 45%,#07060a 100%);
+}
+
+.hearts{
+  position:fixed;
+  inset:0;
+  overflow:hidden;
+  pointer-events:none;
+}
+
+.heart{
+  position:absolute;
+  left:var(--x);
+  top:100vh;
+  width:var(--s);
+  height:var(--s);
+  background:var(--c);
+  opacity:var(--o);
+  transform:rotate(45deg) scale(var(--k));
+  animation:floatUp var(--d) linear var(--delay) infinite;
+  will-change:transform,opacity;
+}
+.heart:before,
+.heart:after{
+  content:"";
+  position:absolute;
+  width:100%;
+  height:100%;
+  background:var(--c);
+  border-radius:50%;
+}
+.heart:before{top:-50%}
+.heart:after{left:-50%}
+
+@keyframes floatUp{
+  0%{transform:translate3d(0,0,0) rotate(45deg) scale(var(--k));opacity:var(--o)}
+  100%{transform:translate3d(var(--dx),-120vh,0) rotate(45deg) scale(var(--k));opacity:0}
+}
+
+.message{
+  position:relative;
+  z-index:2;
+  text-align:center;
+  padding:18px 22px;
+  border-radius:16px;
+  border:1px solid rgba(255,255,255,.1);
+  background:rgba(0,0,0,.22);
+  backdrop-filter:blur(10px);
+  font-size:clamp(22px,4.8vw,46px);
+  font-weight:700;
+}
+
+@media (prefers-reduced-motion:reduce){
+  .heart{display:none}
+  .screen{transition:none}
+}
+</style>
+</head>
+
+<body>
+
+<section id="screen1" class="screen active">
+  <div class="card">
+    <h1>Presiona el switch</h1>
+    <label class="switch">
+      <input id="toggle" type="checkbox">
+      <span class="slider"></span>
+    </label>
+  </div>
+</section>
+
+<section id="screen2" class="screen" aria-hidden="true">
+  <div id="hearts" class="hearts"></div>
+  <div class="message">Kat, ¿Quieres ser mi san valentin?</div>
+</section>
+
+<script>
+const toggle = document.getElementById('toggle');
+const screen1 = document.getElementById('screen1');
+const screen2 = document.getElementById('screen2');
+const hearts = document.getElementById('hearts');
+
+const HEART_COUNT = 220;
+const palette = ['#ff3b7a','#ff5fa0','#ff2d55','#ff7aa8','#ff4d6d'];
+
+let built=false, started=false;
+
+function makeHearts(){
+  if(built) return;
+  built=true;
+
+  const frag=document.createDocumentFragment();
+
+  for(let i=0;i<HEART_COUNT;i++){
+    const h=document.createElement('span');
+    h.className='heart';
+
+    const size=6+Math.random()*16;
+    const duration=18+Math.random()*18;
+    const delay=-(Math.random()*duration);
+    const opacity=.25+Math.random()*.5;
+    const scale=(.7+Math.random()).toFixed(2);
+    const x=(Math.random()*100).toFixed(2)+'vw';
+    const color=palette[(Math.random()*palette.length)|0];
+    const dx=(Math.random()*60-30).toFixed(1)+'px';
+
+    h.style.cssText=`
+      --s:${size}px;
+      --d:${duration}s;
+      --delay:${delay}s;
+      --o:${opacity};
+      --k:${scale};
+      --x:${x};
+      --c:${color};
+      --dx:${dx};
+    `;
+    frag.appendChild(h);
+  }
+  hearts.appendChild(frag);
+}
+
+toggle.addEventListener('change',()=>{
+  if(started||!toggle.checked) return;
+  started=true;
+
+  setTimeout(()=>{
+    screen1.classList.remove('active');
+    screen2.classList.add('active');
+    screen2.setAttribute('aria-hidden','false');
+    makeHearts();
+  },400);
+});
+</script>
+
+</body>
+</html>
